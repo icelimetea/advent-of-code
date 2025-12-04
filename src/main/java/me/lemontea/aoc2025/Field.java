@@ -18,13 +18,6 @@ public final class Field {
             System.arraycopy(rows.get(i).toCharArray(), 0, buf, this.width * i, this.width);
     }
 
-    private Field(int height, int width, char[] buf) {
-        this.height = height;
-        this.width = width;
-        this.buf = new char[buf.length];
-        System.arraycopy(buf, 0, this.buf, 0, this.buf.length);
-    }
-
     private int indexFor(int i, int j) {
         if (i < 0 || i >= this.height || j < 0 || j >= this.width)
             throw new IndexOutOfBoundsException("Cell coordinates are out of bounds");

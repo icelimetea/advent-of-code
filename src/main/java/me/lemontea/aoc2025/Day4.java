@@ -9,9 +9,8 @@ Field readField() {
 
     String line;
 
-    while ((line = readln()) != null) {
+    while ((line = readln()) != null)
         lines.add(line);
-    }
 
     return new Field(lines);
 }

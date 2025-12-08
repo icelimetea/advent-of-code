@@ -30,7 +30,7 @@ int countNeighbours(Field field, int i, int j, char cellType) {
 
 void main() {
     Field field = readField();
-    List<Pair<Integer>> removalList = new ArrayList<>();
+    List<Pair> removalList = new ArrayList<>();
 
     int total = 0;
 
@@ -43,11 +43,11 @@ void main() {
                     continue;
 
                 if (countNeighbours(field, i, j, '@') < 4)
-                    removalList.add(new Pair<>(i, j));
+                    removalList.add(new Pair(i, j));
             }
         }
 
-        for (Pair<Integer> point : removalList)
+        for (Pair point : removalList)
             field.set(point.first(), point.second(), '.');
 
         total += removalList.size();

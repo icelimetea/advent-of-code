@@ -4,17 +4,6 @@ import me.lemontea.aoc2025.Pair;
 import static java.lang.IO.println;
 import static java.lang.IO.readln;
 
-Field readField() {
-    List<String> lines = new ArrayList<>();
-
-    String line;
-
-    while ((line = readln()) != null)
-        lines.add(line);
-
-    return new Field(lines);
-}
-
 int countNeighbours(Field field, int i, int j, char cellType) {
     int count = 0;
 
@@ -28,8 +17,7 @@ int countNeighbours(Field field, int i, int j, char cellType) {
     return count;
 }
 
-void main() {
-    Field field = readField();
+int solve(Field field) {
     List<Pair> removalList = new ArrayList<>();
 
     int total = 0;
@@ -53,5 +41,16 @@ void main() {
         total += removalList.size();
     } while (!removalList.isEmpty());
 
-    println(total);
+    return total;
+}
+
+void main() {
+    List<String> lines = new ArrayList<>();
+
+    String line;
+
+    while (!(line = readln()).isEmpty())
+        lines.add(line);
+
+    println(solve(new Field(lines)));
 }

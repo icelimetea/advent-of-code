@@ -10,7 +10,7 @@ void main() {
 
     String line;
 
-    while ((line = readln()) != null) {
+    while (!(line = readln()).isEmpty()) {
         String[] parts = line.split(",");
         junctions.add(new Triple(
                 Integer.parseInt(parts[0]),

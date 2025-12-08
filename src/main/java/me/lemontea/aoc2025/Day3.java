@@ -26,7 +26,7 @@ void main() {
 
     long total = 0;
 
-    while ((bank = readln()) != null) {
+    while (!(bank = readln()).isEmpty()) {
         char[] batteries = bank.toCharArray();
         total += maximumVoltage(batteries, 0, batteries.length, 12, 0);
     }

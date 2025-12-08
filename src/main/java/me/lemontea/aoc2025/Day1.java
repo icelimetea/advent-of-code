@@ -7,7 +7,7 @@ void main() {
     int total = 50;
     int answer = 0;
 
-    while ((line = readln()) != null) {
+    while (!(line = readln()).isEmpty()) {
         int delta = line.charAt(0) == 'L' ? -1 : 1;
         int num = Integer.parseUnsignedInt(line.substring(1));
         for (int i = 0; i < num; i++) {

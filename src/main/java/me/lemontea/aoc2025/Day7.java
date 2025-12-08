@@ -5,7 +5,7 @@ void main() {
     long[] cells = null;
     String line;
 
-    while ((line = readln()) != null) {
+    while (!(line = readln()).isEmpty()) {
         int startPoint = line.indexOf('S');
 
         if (startPoint != -1) {

@@ -1,5 +1,6 @@
 package me.lemontea.aoc2025;
 
+import java.util.Arrays;
 import java.util.List;
 
 public final class Field {
@@ -16,6 +17,15 @@ public final class Field {
 
         for (int i = 0; i < this.height; i++)
             System.arraycopy(rows.get(i).toCharArray(), 0, buf, this.width * i, this.width);
+    }
+
+    public Field(int height, int width, char empty) {
+        this.height = height;
+        this.width = width;
+
+        this.buf = new char[this.height * this.width];
+
+        Arrays.fill(this.buf, empty);
     }
 
     private int indexFor(int i, int j) {

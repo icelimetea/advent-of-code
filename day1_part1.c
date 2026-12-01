@@ -1,0 +1,32 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+enum { MAX_ID = 1000 };
+
+struct id_entry {
+	int id;
+	int count;
+};
+
+int compare(const void* first, const void* second) {
+	struct id_entry* e1 = (struct id_entry*) first;
+	struct id_entry* e2 = (struct id_entry*) second;
+
+	return e1->count - e2->count;
+}
+
+int main() {
+	struct id_entry ids[MAX_ID] = {0};
+	int curr_id;
+
+	while (scanf("%d", &curr_id) != EOF) {
+		ids[curr_id].id = curr_id;
+		ids[curr_id].count++;
+	}
+
+	qsort(ids, MAX_ID, sizeof(struct id_entry), compare);
+
+	printf("%d\n", ids[MAX_ID - 1].id * ids[MAX_ID - 2].id * ids[MAX_ID - 3].id);
+
+	return 0;
+}

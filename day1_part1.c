@@ -20,6 +20,11 @@ int main() {
 	int curr_id;
 
 	while (scanf("%d", &curr_id) != EOF) {
+		if (curr_id < 0 || curr_id >= MAX_ID) {
+			fprintf(stderr, "ID is out of range: %d\n", curr_id);
+			continue;
+		}
+
 		ids[curr_id].id = curr_id;
 		ids[curr_id].count++;
 	}

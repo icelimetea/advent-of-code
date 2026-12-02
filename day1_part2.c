@@ -35,7 +35,8 @@ int main() {
 
 	qsort(ids, MAX_ID, sizeof(struct id_entry), compare);
 
-	printf("%d\n", ids[MAX_ID - len].id * ids[MAX_ID - len + 1].id * ids[MAX_ID - len + 2].id);
+	if (len >= 3)
+		printf("%d\n", ids[MAX_ID - len].id * ids[MAX_ID - len + 1].id * ids[MAX_ID - len + 2].id);
 
 	return 0;
 }

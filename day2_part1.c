@@ -15,18 +15,16 @@ int color_to_pos(char color) {
 int main() {
 	int c;
 	int color;
-	int diff;
 
 	int pos = 0;
 	int dist = 0;
 
 	while ((c = getchar()) != EOF && (color = color_to_pos(c)) >= 0) {
-		diff = color - pos;
+		dist += color - pos;
 
-		if (diff <= 0)
-			diff += 6;
+		if (color <= pos)
+			dist += 6;
 
-		dist += diff;
 		pos = color;
 	}
 

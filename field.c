@@ -3,31 +3,32 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-int readline(char** line, size_t* length) {
-	size_t cap = 16;
-	size_t idx = 0;
+int readline(char** line, size_t* capacity, size_t* length) {
+	size_t cap = *capacity;
+	size_t idx = *length;
 
-	char* buf = malloc(cap);
+	char* buf = *line;
 
 	int c;
-
-	*line = buf;
 
 	while ((c = getchar()) != EOF && c != '\n') {
 		if (idx >= cap) {
 			*line = realloc(buf, 2 * cap);
 
-			if (*line == NULL) {
-				free(buf);
+			if (*line == NULL)
 				return -1;
-			}
 
 			buf = *line;
 			cap *= 2;
+
+			*capacity = cap;
 		}
 
 		buf[idx++] = c;
 	}
+
+	if (c == EOF && idx == *length)
+		return -1;
 
 	*length = idx;
 
@@ -35,20 +36,20 @@ int readline(char** line, size_t* length) {
 }
 
 int readfield(char** field, size_t* row_size, size_t* col_size) {
-	size_t row_idx, col_idx;
-	size_t col_cap;
+	size_t row_cap = 16;
+	size_t col_cap = 1;
 
-	char* field_buf;
+	size_t row_idx = 0;
+	size_t col_idx = 1;
+
+	char* field_buf = malloc(row_cap);
 
 	int c;
 
-	if (readline(&field_buf, row_size) < 0)
-		return -1;
+	*row_size = 0;
 
-	col_cap = 1;
-
-	row_idx = 0;
-	col_idx = 1;
+	if (readline(&field_buf, &row_cap, row_size) < 0)
+		goto err;
 
 	*field = field_buf;
 

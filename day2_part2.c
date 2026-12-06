@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-int color_to_pos(char color) {
+int color_to_pos(int color) {
 	switch (color) {
 	case 'r': return 0;
 	case 'o': return 1;
@@ -13,12 +13,11 @@ int color_to_pos(char color) {
 }
 
 int main() {
-	int c;
 	int prev_color, color;
 
 	unsigned int colors[6] = {0};
 
-	while ((c = getchar()) != EOF && (color = color_to_pos(c)) >= 0)
+	while ((color = color_to_pos(getchar())) >= 0)
 		colors[color]++;
 
 	unsigned int dist = 6 * colors[0];
@@ -26,10 +25,12 @@ int main() {
 	for (prev_color = 0, color = 5; color > 0; color--) {
 		if (colors[color] > 0) {
 			dist += 6 * (colors[color] - 1);
-			dist += color - prev_color;
 
-			if (color <= prev_color)
-				dist += 6;
+			if (color <= prev_color) {
+				dist += color - prev_color + 6;
+			} else {
+				dist += color - prev_color;
+			}
 
 			prev_color = color;
 		}

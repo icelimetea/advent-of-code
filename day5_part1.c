@@ -180,6 +180,8 @@ unsigned int transform(struct button* button, unsigned int value) {
 		return tmp;
 	case BKSP:
 		return value / 10;
+	default:
+		return 0; /* Should not happen :P */
 	}
 }
 

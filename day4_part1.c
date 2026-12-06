@@ -13,7 +13,7 @@ size_t prefixmatch(const char* str, size_t size) {
 
 	char c;
 
-	for (pref = 1; pref <= size; pref++) {
+	for (pref = 1; pref - 1 < size; pref++) {
 		mismatch = 0;
 
 		memset(mem, 0, size);

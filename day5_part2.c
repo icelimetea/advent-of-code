@@ -117,7 +117,7 @@ int readbuttons(struct button** buttons, size_t* length) {
 			goto err;
 
 		if (idx >= cap) {
-			*buttons = realloc(buf, 2 * cap);
+			*buttons = realloc(buf, 2 * cap * sizeof(struct button));
 
 			if (*buttons == NULL)
 				goto err;

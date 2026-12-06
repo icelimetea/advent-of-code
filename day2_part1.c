@@ -17,7 +17,8 @@ int main() {
 	int color;
 
 	int pos = 0;
-	int dist = 0;
+
+	unsigned int dist = 0;
 
 	while ((c = getchar()) != EOF && (color = color_to_pos(c)) >= 0) {
 		dist += color - pos;
@@ -28,7 +29,7 @@ int main() {
 		pos = color;
 	}
 
-	printf("%d\n", dist);
+	printf("%u\n", dist);
 
 	return 0;
 }

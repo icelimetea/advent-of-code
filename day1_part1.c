@@ -5,7 +5,7 @@ enum { MAX_ID = 1000 };
 
 struct id_entry {
 	int id;
-	int count;
+	unsigned int count;
 };
 
 int compare(const void* first, const void* second) {

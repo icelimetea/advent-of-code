@@ -15,12 +15,13 @@ int color_to_pos(char color) {
 int main() {
 	int c;
 	int prev_color, color;
-	int colors[6] = {0};
+
+	unsigned int colors[6] = {0};
 
 	while ((c = getchar()) != EOF && (color = color_to_pos(c)) >= 0)
 		colors[color]++;
 
-	int dist = 6 * colors[0];
+	unsigned int dist = 6 * colors[0];
 
 	for (prev_color = 0, color = 5; color > 0; color--) {
 		if (colors[color] > 0) {
@@ -34,7 +35,7 @@ int main() {
 		}
 	}
 
-	printf("%d\n", dist);
+	printf("%u\n", dist);
 
 	return 0;
 }

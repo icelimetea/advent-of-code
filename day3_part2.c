@@ -11,7 +11,7 @@ int main() {
 
 	char c1, c2, c3, c4;
 
-	int count = 0;
+	unsigned int count = 0;
 
 	if (readfield(&field, &width, &height) < 0) {
 		printf("ERROR: Cannot read field\n");
@@ -34,7 +34,7 @@ int main() {
 		}
 	}
 
-	printf("%d\n", count);
+	printf("%u\n", count);
 
 	return 0;
 }

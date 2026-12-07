@@ -39,17 +39,20 @@ int addnode(struct grid_node** graph, size_t* capacity, unsigned int node) {
 	}
 
 	struct grid_node* buf = *graph;
+	size_t old_capacity;
 
 	if (node >= *capacity) {
-		buf = realloc(*graph, 2 * (*capacity) * sizeof(struct grid_node));
+		for (old_capacity = *capacity; node >= *capacity; *capacity *= 2)
+			;
+
+		buf = realloc(*graph, (*capacity) * sizeof(struct grid_node));
 
 		if (buf == NULL)
 			return -1;
 
-		memset(&buf[*capacity], 0, (*capacity) * sizeof(struct grid_node));
+		memset(&buf[old_capacity], 0, (*capacity - old_capacity) * sizeof(struct grid_node));
 
 		*graph = buf;
-		*capacity *= 2;
 	}
 
 	buf[node].mark |= OCCUPIED_BIT;
@@ -204,6 +207,9 @@ void bfs(struct grid_node* graph, size_t node_count, int coord, unsigned int* co
 		for (idx = start; idx < end; idx++) {
 			node = getnode(graph, queue[idx]);
 
+			if (node == NULL)
+				continue;
+
 			node->coords[coord] = row;
 
 			for (nb_idx = 0; nb_idx < node->order; nb_idx++) {
@@ -282,8 +288,8 @@ int trysolve(unsigned int* x, unsigned int* y, size_t coords) {
 	if (coords < 3)
 		return 1;
 
-	int xdiffs[2] = { -18, 27 };
-	int ydiffs[2] = { 29, -24 };
+	int xfixed[3] = { 47, 29, 56 };
+	int yfixed[3] = { 30, 59, 35 };
 
 	size_t coord;
 
@@ -293,12 +299,15 @@ int trysolve(unsigned int* x, unsigned int* y, size_t coords) {
 		dx = ((int) x[coord]) - ((int) x[coord - 1]);
 		dy = ((int) y[coord]) - ((int) y[coord - 1]);
 
-		if (dx != xdiffs[coord - 1] || dy != ydiffs[coord - 1])
+		if (dx != xfixed[coord] - xfixed[coord - 1])
+			return 0;
+
+		if (dy != yfixed[coord] - yfixed[coord - 1])
 			return 0;
 	}
 
-	dx = 47 - x[0];
-	dy = 30 - y[0];
+	dx = xfixed[0] - x[0];
+	dy = yfixed[0] - y[0];
 
 	for (coord = 0; coord < coords; coord++) {
 		x[coord] += dx;
@@ -379,7 +388,7 @@ int main() {
 		return 1;
 	}
 
-	int status = checkrotations(graph, side);
+	int status = checkrotations(graph, node_count, side);
 
 	if (status < 0) {
 		printf("ERROR: Invalid graph\n");

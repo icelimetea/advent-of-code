@@ -6,52 +6,80 @@ enum {
 	MAX_NEIGHBOURS = 4
 };
 
+enum {
+	OCCUPIED_BIT	= 0b001,
+	CORNER_BIT	= 0b010,
+	DIAGONAL_BIT	= 0b100
+};
+
 struct grid_node {
 	int mark;
 	int order;
 	unsigned int neighbours[MAX_NEIGHBOURS];
 };
 
-int addneighbour(struct grid_node* node, unsigned int neighbour) {
+struct grid_node* getnode(struct grid_node* graph, unsigned int node) {
+	if ((graph[node].mark & OCCUPIED_BIT) == 0)
+		return NULL;
+
+	return &graph[node];
+}
+
+int addnode(struct grid_node** graph, size_t* capacity, unsigned int node) {
+	if (node == 0)
+		return -1;
+
+	if (*graph == NULL) {
+		*capacity = node + 1;
+		*graph = calloc(*capacity, sizeof(struct grid_node));
+
+		(*graph)[node].mark |= OCCUPIED_BIT;
+
+		return *graph != NULL ? 0 : -1;
+	}
+
+	struct grid_node* buf = *graph;
+	size_t old_capacity;
+
+	if (node >= *capacity) {
+		for (old_capacity = *capacity; node >= *capacity; *capacity *= 2)
+			;
+
+		buf = realloc(*graph, (*capacity) * sizeof(struct grid_node));
+
+		if (buf == NULL)
+			return -1;
+
+		memset(&buf[old_capacity], 0, (*capacity - old_capacity) * sizeof(struct grid_node));
+
+		*graph = buf;
+	}
+
+	buf[node].mark |= OCCUPIED_BIT;
+
+	return 0;
+}
+
+int addneighbour(struct grid_node* graph, unsigned int node, unsigned int neighbour) {
+	struct grid_node* ptr = getnode(graph, node);
+
+	if (ptr == NULL)
+		return -1;
+
 	int idx;
 
 	for (idx = 0; idx < MAX_NEIGHBOURS; idx++) {
-		if (node->neighbours[idx] == neighbour)
+		if (ptr->neighbours[idx] == neighbour)
 			return 0;
 
-		if (node->neighbours[idx] == 0) {
-			node->neighbours[idx] = neighbour;
-			node->order = idx + 1;
+		if (ptr->neighbours[idx] == 0) {
+			ptr->neighbours[idx] = neighbour;
+			ptr->order = idx + 1;
 			return 0;
 		}
 	}
 
 	return -1;
-}
-
-int addnode(struct grid_node** graph, size_t* capacity, unsigned int node) {
-	if (*graph == NULL) {
-		*capacity = node + 1;
-		*graph = calloc(*capacity, sizeof(struct grid_node));
-
-		return *graph != NULL ? 0 : -1;
-	}
-
-	struct grid_node* buf;
-
-	if (node >= *capacity) {
-		buf = realloc(*graph, 2 * (*capacity) * sizeof(struct grid_node));
-
-		if (buf == NULL)
-			return -1;
-
-		memset(&buf[*capacity], 0, (*capacity) * sizeof(struct grid_node));
-
-		*graph = buf;
-		*capacity *= 2;
-	}
-
-	return 0;
 }
 
 size_t readgraph(struct grid_node** graph) {
@@ -91,8 +119,8 @@ size_t readgraph(struct grid_node** graph) {
 			if (last < nb)
 				last = nb;
 
-			addneighbour(&(*graph)[node], nb);
-			addneighbour(&(*graph)[nb], node);
+			addneighbour(*graph, node, nb);
+			addneighbour(*graph, nb, node);
 
 			if (getchar() != ',')
 				break;
@@ -113,16 +141,29 @@ err:
 }
 
 unsigned int findcorner(struct grid_node* graph, size_t node_count) {
+	struct grid_node* node;
+
 	size_t idx;
 
-	for (idx = 1; idx < node_count; idx++)
-		if (graph[idx].order == 2)
+	for (idx = 1; idx < node_count; idx++) {
+		node = getnode(graph, idx);
+
+		if (node == NULL)
+			continue;
+
+		if (node->order == 2)
 			return (unsigned int) idx;
+	}
 
 	return 0;
 }
 
 unsigned int bfs(struct grid_node* graph, size_t node_count, unsigned int* corner) {
+	struct grid_node* corner_node = getnode(graph, *corner);
+
+	if (corner_node == NULL)
+		return 0;
+
 	unsigned int* queue = calloc(node_count, sizeof(unsigned int));
 	size_t size = 0;
 	size_t idx = 0;
@@ -136,36 +177,47 @@ unsigned int bfs(struct grid_node* graph, size_t node_count, unsigned int* corne
 
 	int nb_idx;
 
+	corner_node->mark |= CORNER_BIT;
+
+	queue[size++] = *corner;
 	seen[*corner] = 1;
-
-	for (nb_idx = 0; nb_idx < graph[*corner].order; nb_idx++) {
-		nb = graph[*corner].neighbours[nb_idx];
-
-		if (!seen[nb]) {
-			queue[size++] = nb;
-			seen[nb] = 1;
-		}
-	}
 
 	*corner = 0;
 
 	while (idx < size) {
-		for (start = idx, end = size; idx < end; idx++) {
-			if (graph[queue[idx]].order == 2) {
-				*corner = queue[idx];
-				break;
+		start = idx, end = size;
+
+		if (*corner == 0) {
+			for (; idx < end; idx++) {
+				node = getnode(graph, queue[idx]);
+
+				if (node == NULL)
+					continue;
+
+				if ((node->mark & CORNER_BIT) != 0)
+					continue;
+
+				if (node->order == 2) {
+					*corner = queue[idx];
+					break;
+				}
 			}
 		}
 
 		for (idx = start; idx < end; idx++) {
-			node = &graph[queue[idx]];
+			node = getnode(graph, queue[idx]);
+
+			if (node == NULL)
+				continue;
 
 			if (*corner > 0) {
-				if (node->mark) {
+				if ((node->mark & CORNER_BIT) != 0)
+					continue;
+
+				if ((node->mark & DIAGONAL_BIT) != 0)
 					center = queue[idx];
-				} else {
-					node->mark = 1;
-				}
+
+				node->mark |= DIAGONAL_BIT;
 
 				continue;
 			}
@@ -199,27 +251,25 @@ int main() {
 	unsigned int corner = findcorner(graph, node_count);
 
 	if (corner == 0) {
-		printf("ERROR: Not a grid graph\n");
+		printf("ERROR: Not a grid\n");
 		return 1;
 	}
 
 	bfs(graph, node_count, &corner);
 
 	if (corner == 0) {
-		printf("ERROR: Not a grid graph\n");
+		printf("ERROR: Not a grid\n");
 		return 1;
 	}
 
 	unsigned int center = bfs(graph, node_count, &corner);
 
 	if (center == 0 || corner == 0) {
-		printf("ERROR: Not a grid graph\n");
+		printf("ERROR: Not a grid\n");
 		return 1;
 	}
 
-	printf("center: %u\n", center);
-
-	free(graph);
+	printf("Center: %u\n", center);
 
 	return 0;
 }

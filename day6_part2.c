@@ -186,7 +186,7 @@ void bfs(struct grid_node* graph, size_t node_count, int coord, unsigned int* co
 
 	for (row = 0; idx < size; row++) {
 		start = idx, end = size;
-		
+
 		if (*corner == 0) {
 			for (; idx < end; idx++) {
 				node = getnode(graph, queue[idx]);

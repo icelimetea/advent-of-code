@@ -64,7 +64,10 @@ size_t readgraph(struct grid_node** graph) {
 
 	*graph = NULL;
 
-	while (scanf("%d-", &parsed) != EOF) {
+	while (scanf("%d", &parsed) != EOF) {
+		if (getchar() != '-')
+			goto err;
+
 		if (parsed <= 0)
 			goto err;
 

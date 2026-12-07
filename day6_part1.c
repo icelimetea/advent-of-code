@@ -33,9 +33,12 @@ int addnode(struct grid_node** graph, size_t* capacity, unsigned int node) {
 		*capacity = node + 1;
 		*graph = calloc(*capacity, sizeof(struct grid_node));
 
+		if (*graph == NULL)
+			return -1;
+
 		(*graph)[node].mark |= OCCUPIED_BIT;
 
-		return *graph != NULL ? 0 : -1;
+		return 0;
 	}
 
 	struct grid_node* buf = *graph;

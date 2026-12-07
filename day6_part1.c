@@ -271,5 +271,7 @@ int main() {
 
 	printf("Center: %u\n", center);
 
+	free(graph);
+
 	return 0;
 }

@@ -13,7 +13,9 @@ PROGRAMS=day1_part1\
 	 day6_part1\
 	 day6_part2\
 	 day7_part1\
-	 day7_part2
+	 day7_part2\
+	 day8_part1\
+	 day8_part2
 
 day1_part1: day1_part1.c
 	${CC} ${CFLAGS} -o day1_part1 day1_part1.c
@@ -56,6 +58,12 @@ day7_part1: day7_part1.c
 
 day7_part2: day7_part2.c
 	${CC} ${CFLAGS} -o day7_part2 day7_part2.c
+
+day8_part1: day8_part1.c
+	${CC} ${CFLAGS} -lm -o day8_part1 day8_part1.c
+
+day8_part2: day8_part2.c
+	${CC} ${CFLAGS} -lm -o day8_part2 day8_part2.c
 
 .PHONY: clean
 clean:

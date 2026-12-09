@@ -30,36 +30,36 @@ const int CORNERS[4] = {
 int matchconnectable(char hood[4]) {
 	int side, idx;
 
-	int conn[4] = {0};
-	int obst[4] = {0};
+	int conn1[4] = {0};
+	int conn2[4] = {0};
 
 	for (side = 0; side < 4; side++) {
+		if (hood[side] == DAMAGED_TILE) {
+			conn2[side] = 1;
+			continue;
+		}
+
 		for (idx = 0; idx < 3; idx++) {
 			if (hood[side] == CONNECTABLE[side][idx]) {
-				conn[side] = 1;
+				conn1[side] = 1;
+				conn2[side] = 1;
 				break;
 			}
 		}
 	}
 
-	for (side = 0; side < 4; side++)
-		obst[side] = !conn[side] && hood[side] != DAMAGED_TILE;
-
 	for (idx = 0; idx < 4; idx++) {
-		if (conn[idx] && conn[(idx + 1) % 4])
+		if (conn1[idx] && conn1[(idx + 1) % 4])
 			return CORNERS[idx];
 
-		if (obst[idx] || obst[(idx + 1) % 4])
-			continue;
-
-		if (obst[(idx + 2) % 4] && obst[(idx + 3) % 4])
+		if (conn2[idx] && conn2[(idx + 1) % 4] && !conn2[(idx + 2) % 4] && !conn2[(idx + 3) % 4])
 			return CORNERS[idx];
 	}
 
-	if ((conn[0] && conn[2]) || (!obst[0] && !obst[2] && obst[1] && obst[3]))
+	if ((conn1[0] && conn1[2]) || (conn2[0] && conn2[2] && !conn2[1] && !conn2[3]))
 		return VERTICAL_TILE;
 
-	if ((conn[1] && conn[3]) || (!obst[1] && !obst[3] && obst[0] && obst[2]))
+	if ((conn1[1] && conn1[3]) || (conn2[1] && conn2[3] && !conn2[0] && !conn2[2]))
 		return HORIZONTAL_TILE;
 
 	return 0;

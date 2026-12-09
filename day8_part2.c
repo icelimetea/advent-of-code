@@ -3,9 +3,9 @@
 #include <math.h>
 
 unsigned int parentcell(unsigned long long seed_len, unsigned long long idx) {
-	double block = ceil(sqrt(2 * (idx - seed_len) + 2.25) - 0.5);
-	unsigned long long off = seed_len + (block + 1) * block / 2 - idx - 1;
-	return block + off - 1;
+	double block = ceil(sqrt(2 * (idx - seed_len) + 0.25) - 0.5);
+	unsigned long long off = seed_len + (block + 1) * block / 2 - idx;
+	return block + off;
 }
 
 int main() {
@@ -23,12 +23,12 @@ int main() {
 	unsigned long long cell;
 
 	for (idx = 0; idx < pwd_length; idx++) {
-		cell = pwd_start + idx + 100000000000000LLU - 1;
+		cell = pwd_start + idx + 100000000000000LLU;
 
-		while (cell >= seed_len)
+		while (cell > seed_len)
 			cell = parentcell(seed_len, cell);
 
-		putchar(seed[cell]);
+		putchar(seed[cell - 1]);
 	}
 
 	putchar('\n');

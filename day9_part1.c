@@ -118,6 +118,11 @@ int main() {
 
 	unsigned long long cost = 0;
 
+	for (i = 0; i < height; i++) {
+		fwrite(&field[width * i], 1, width, stdout);
+		putchar('\n');
+	}
+
 	for (i = 0; i < height; i++)
 		for (j = 0; j < width; j++)
 			cost += (i + 1000 * j + 1) * basefactor(field[width * i + j]);

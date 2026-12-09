@@ -22,7 +22,7 @@ int main() {
 
 	while (scanf("%d", &curr_id) != EOF) {
 		if (curr_id < 0 || curr_id >= MAX_ID) {
-			fprintf(stderr, "ID is out of range: %d\n", curr_id);
+			printf("ERROR: ID is out of range: %d\n", curr_id);
 			continue;
 		}
 

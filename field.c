@@ -55,6 +55,9 @@ int readfield(char** field, size_t* row_size, size_t* col_size) {
 
 	while ((c = getchar()) != EOF) {
 		if (c == '\n') {
+			if (row_idx == 0)
+				break;
+
 			if (row_idx != (*row_size))
 				goto err;
 

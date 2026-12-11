@@ -19,7 +19,9 @@ PROGRAMS=day1_part1\
 	 day9_part1\
 	 day9_part2\
 	 day10_part1\
-	 day10_part2
+	 day10_part2\
+	 day11_part1\
+	 day11_part2
 
 day1_part1: day1_part1.c
 	${CC} ${CFLAGS} -o day1_part1 day1_part1.c
@@ -80,6 +82,12 @@ day10_part1: day10_part1.c field.h field.c
 
 day10_part2: day10_part2.c field.h field.c
 	${CC} ${CFLAGS} -o day10_part2 field.c day10_part2.c
+
+day11_part1: day11_part1.c field.h field.c
+	${CC} ${CFLAGS} -o day11_part1 field.c day11_part1.c
+
+day11_part2: day11_part2.c field.h field.c
+	${CC} ${CFLAGS} -o day11_part2 field.c day11_part2.c
 
 .PHONY: clean
 clean:

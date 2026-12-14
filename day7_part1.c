@@ -1,4 +1,5 @@
 #include <string.h>
+#include <stdlib.h>
 #include <stdio.h>
 
 enum { MAX_NAME_LENGTH = 6 };
@@ -34,6 +35,50 @@ struct relation {
 	};
 };
 
+int executeprogram(struct relation* prog, size_t length, char* point_name, int* outx, int* outy) {
+	size_t idx;
+
+	for (idx = 0; idx < length; idx++)
+		if (strcmp(prog[idx].point, point_name) == 0)
+			break;
+
+	if (idx == length)
+		return -1;
+
+	struct relation* rel = &prog[idx];
+
+	int px, py;
+
+	switch (rel->type) {
+	case REL_AT:
+		*outx = rel->at.x;
+		*outy = rel->at.y;
+
+		return 0;
+	case REL_FROM:
+		if (executeprogram(prog, length, rel->from.origin, outx, outy) < 0)
+			return -1;
+
+		*outx += rel->from.dx;
+		*outy += rel->from.dy;
+
+		return 0;
+	case REL_BETWEEN:
+		if (executeprogram(prog, length, rel->between.point1, &px, &py) < 0)
+			return -1;
+
+		if (executeprogram(prog, length, rel->between.point2, outx, outy) < 0)
+			return -1;
+
+		*outx = (*outx + px) / 2;
+		*outy = (*outy + py) / 2;
+
+		return 0;
+	default:
+		return -1;
+	}
+}
+
 int readrelation(struct relation* rel) {
 	memset(rel, 0, sizeof(struct relation));
 
@@ -62,28 +107,39 @@ int readrelation(struct relation* rel) {
 }
 
 int main() {
+	size_t cap = 16;
+	size_t len = 0;
+	struct relation* prog = calloc(cap, sizeof(struct relation));
+	struct relation* buf;
+
 	struct relation rel;
 
-	printf("Minimize xSHOVEL\nSubject To\n");
-
 	while (readrelation(&rel) >= 0) {
-		switch (rel.type) {
-		case REL_AT:
-			printf("\tx%s = %d\n", rel.point, rel.at.x);
-			printf("\ty%s = %d\n", rel.point, rel.at.y);
-			break;
-		case REL_FROM:
-			printf("\tx%s - x%s = %d\n", rel.point, rel.from.origin, rel.from.dx);
-			printf("\ty%s - y%s = %d\n", rel.point, rel.from.origin, rel.from.dy);
-			break;
-		case REL_BETWEEN:
-			printf("\tx%s - 0.5 x%s - 0.5 x%s = 0\n", rel.point, rel.between.point1, rel.between.point2);
-			printf("\ty%s - 0.5 y%s - 0.5 y%s = 0\n", rel.point, rel.between.point1, rel.between.point2);
-			break;
+		if (len >= cap) {
+			buf = realloc(prog, 2 * cap * sizeof(struct relation));
+
+			if (buf == NULL)
+				goto fail;
+
+			prog = buf;
+			cap *= 2;
 		}
+
+		prog[len++] = rel;
 	}
 
-	printf("End\n");
+	int sx, sy;
+
+	if (executeprogram(prog, len, "SHOVEL", &sx, &sy) < 0)
+		goto fail;
+
+	printf("(%d, %d)\n", sx, sy);
+
+	free(prog);
 
 	return 0;
+fail:
+	free(prog);
+
+	return 1;
 }
